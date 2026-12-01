@@ -13,9 +13,9 @@ export const content = {
   },
   contact: {
     email: "hello@clinic.example",
-    phone: "+1 (800) 555-0142",
+    phone: "+91 81058 09699",
     emergency: "911",
-    address: "100 Wellness Avenue, Your City",
+    address: "Lovely Professional University, Jalandhar–Delhi G.T. Road, Phagwara, Punjab 144411",
     hours: "Mon–Sat, 8:00 AM–6:00 PM",
   },
   audience: {
