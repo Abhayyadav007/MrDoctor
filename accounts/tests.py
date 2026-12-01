@@ -134,6 +134,32 @@ class UserScopeMiddleware:
 
 
 class AllauthTests(TestCase):
+    def test_public_homepage_shows_clinic_website_and_animated_intro(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "CareTrack")
+        self.assertContains(response, 'id="clinic-root"')
+        self.assertContains(response, "clinic.js")
+        self.assertContains(response, "Book an appointment")
+        self.assertContains(response, "Feeling unwell?")
+        self.assertContains(response, "Let’s get you better.")
+        # The hero figure is a WebGL particle morph; SSR ships the labelled
+        # portrait plus a static poster fallback.
+        self.assertContains(response, 'class="portrait"')
+        self.assertContains(response, "dissolves into particles that reform as a doctor")
+        self.assertContains(response, "images/doctor-poster.svg")
+        self.assertContains(response, "This site is not for urgent care.")
+
+    def test_authenticated_homepage_keeps_role_dashboard(self):
+        patient = User.objects.create_user(
+            username="landing-patient", email="landing-patient@example.test",
+            password="Secure-Test-Password-984!", role=User.Role.PATIENT,
+        )
+        self.client.force_login(patient)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "Your health, in one place")
+        self.assertNotContains(response, "landing_build.js")
+
     def test_allauth_login_and_signup_pages_render(self):
         self.assertEqual(self.client.get(reverse("account_login")).status_code, 200)
         self.assertEqual(self.client.get(reverse("account_signup")).status_code, 200)
@@ -147,10 +173,11 @@ class AllauthTests(TestCase):
     @override_settings(SOCIALACCOUNT_PROVIDERS={
         "google": {"APPS": [{"client_id": "test-client-id", "secret": "test-secret", "key": ""}]}
     })
-    def test_login_google_option_and_remember_checkbox_render_correctly(self):
+    def test_google_option_shows_for_patients_only(self):
         response = self.client.get(reverse("account_login"))
         self.assertContains(response, 'id="google-login-option"')
         self.assertNotContains(response, 'id="google-login-option" hidden')
+        self.assertContains(response, "Continue with Google")
         self.assertContains(response, 'class="form-check-input"')
 
         response = self.client.post(reverse("account_login"), {
@@ -159,6 +186,17 @@ class AllauthTests(TestCase):
             "role": User.Role.ADMIN,
         })
         self.assertContains(response, 'id="google-login-option" hidden')
+
+        self.assertContains(self.client.get(reverse("account_signup")), "Sign up with Google")
+
+    @override_settings(SOCIALACCOUNT_PROVIDERS={"google": {"APPS": [{"client_id": "", "secret": "", "key": ""}]}})
+    def test_google_option_hidden_without_credentials(self):
+        self.assertNotContains(self.client.get(reverse("account_login")), "google-login-option")
+        self.assertNotContains(self.client.get(reverse("account_signup")), "Sign up with Google")
+
+    def test_auth_pages_load_password_visibility_toggle(self):
+        for url in (reverse("account_login"), reverse("account_signup")):
+            self.assertContains(self.client.get(url), "js/password_toggle.js")
 
     def test_login_requires_the_selected_account_role_to_match(self):
         user = User.objects.create_user(username="role-doctor", email="role-doctor@example.test",
@@ -438,6 +476,80 @@ class AllauthTests(TestCase):
         self.assertEqual(login.user.pk, patient.pk)
         PatientSocialAccountAdapter().pre_social_login(request, login)
         self.assertTrue(has_verified_email(patient, patient.email))
+
+
+    def test_google_login_marks_unverified_patient_email_verified(self):
+        patient = User.objects.create_user(
+            username="google-unverified-patient", email="google-unverified@example.test",
+            password="Secure-Test-Password-984!", role=User.Role.PATIENT,
+        )
+        EmailAddress.objects.create(user=patient, email=patient.email, verified=False, primary=False)
+        SocialAccount.objects.create(user=patient, provider="google", uid="google-unverified-uid")
+        request = RequestFactory().get("/")
+        provider = GoogleProvider(
+            request,
+            SocialApp(provider="google", name="Google", client_id="test-id", secret="test-secret"),
+        )
+        login = SocialLogin(
+            user=User(username="temporary-google-user"),
+            account=SocialAccount(provider="google", uid="google-unverified-uid"),
+            provider=provider,
+            email_addresses=[EmailAddress(email=patient.email, verified=True, primary=True)],
+        )
+        login.lookup()
+        self.assertTrue(login.is_existing)
+        PatientSocialAccountAdapter().pre_social_login(request, login)
+        address = EmailAddress.objects.get(user=patient)
+        self.assertTrue(address.verified)
+        self.assertTrue(address.primary)
+
+    def test_google_sign_ins_skip_verification_email(self):
+        self.assertEqual(settings.SOCIALACCOUNT_EMAIL_VERIFICATION, "none")
+        self.assertTrue(settings.SOCIALACCOUNT_PROVIDERS["google"]["VERIFIED_EMAIL"])
+
+
+    def test_only_superadmin_can_add_doctors_and_admins(self):
+        admin = User.objects.create_user(
+            username="plain-admin", email="plain-admin@example.test",
+            password="Secure-Test-Password-984!", role=User.Role.ADMIN,
+        )
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get(reverse("doctor_create")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_create")).status_code, 403)
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertNotContains(dashboard, reverse("doctor_create"))
+        self.assertNotContains(dashboard, reverse("admin_create"))
+        response = self.client.post(reverse("doctor_create"), {
+            "username": "sneaky-doctor", "email": "sneaky@example.test", "password": "x",
+            "first_name": "S", "last_name": "D", "specialization": "GP",
+        })
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(User.objects.filter(username="sneaky-doctor").exists())
+
+        call_command("create_superadmin", password="12303289", stdout=StringIO())
+        self.client.force_login(User.objects.get(username=settings.SUPERADMIN_USERNAME))
+        self.assertEqual(self.client.get(reverse("doctor_create")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin_create")).status_code, 200)
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertContains(dashboard, reverse("doctor_create"))
+        self.assertContains(dashboard, reverse("admin_create"))
+
+    def test_superadmin_logs_in_by_choosing_admins(self):
+        call_command("create_superadmin", password="12303289", stdout=StringIO())
+        superadmin = User.objects.get(username="12303289")
+        self.assertTrue(superadmin.is_superuser)
+        self.assertEqual(superadmin.role, User.Role.ADMIN)
+        response = self.client.post(reverse("account_login"), {
+            "role": User.Role.ADMIN, "login": "12303289", "password": "12303289",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(int(self.client.session["_auth_user_id"]), superadmin.pk)
+
+        self.client.logout()
+        response = self.client.post(reverse("account_login"), {
+            "role": User.Role.DOCTOR, "login": "12303289", "password": "12303289",
+        })
+        self.assertNotIn("_auth_user_id", self.client.session)
 
 
 class ChatConsumerPermissionTests(TransactionTestCase):

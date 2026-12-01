@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Figure cloud preview (dev only)</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b0f14; color: #9fb0c0; font: 12px/1.4 system-ui, sans-serif; overflow: hidden; }
+      #hud { position: fixed; left: 12px; top: 10px; pointer-events: none; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="hud">drag to orbit · ?fig=patient|doctor|both|heart|calendar|chat|shapes &amp;az= &amp;el= &amp;mode=lit|light|glow|emphasis|order</div>
+    <script type="module" src="/src/hero/figures/preview.ts"></script>
+  </body>
+</html>

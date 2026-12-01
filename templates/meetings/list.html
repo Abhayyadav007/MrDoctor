@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load form_tags %}{% block title %}Meetings{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="page-heading-copy">
+    <span class="eyebrow">Video meetings</span>
+    <h1>Meetings</h1>
+    <p>{% if user.is_superuser %}Meet with anyone in the clinic: admins, doctors and patients.{% elif user.role == "ADMIN" %}Schedule video meetings with your doctors.{% elif user.role == "DOCTOR" %}Schedule video consultations with your patients.{% else %}Join video consultations your care team has scheduled with you.{% endif %} You can join from {{ join_early }} minutes before the start.</p>
+  </div>
+</header>
+
+<div class="dash-grid{% if not can_schedule %} dash-grid-single{% endif %}">
+  <section class="panel" aria-labelledby="upcoming-meetings">
+    <div class="panel-heading"><h2 id="upcoming-meetings">Upcoming</h2></div>
+    {% for meeting in upcoming %}
+    <div class="list-row meeting-row">
+      <div class="date-block"><strong>{{ meeting.scheduled_at|date:"d" }}</strong><span>{{ meeting.scheduled_at|date:"M" }}</span></div>
+      <div class="row-main">
+        <strong>{{ meeting.title }}</strong>
+        <div class="small">{{ meeting.scheduled_at|date:"D g:i A" }} – {{ meeting.ends_at|date:"g:i A" }} <span class="dot-separator">·</span> Host: {% if meeting.organizer_id == user.pk %}you{% else %}{{ meeting.organizer.get_full_name|default:meeting.organizer.username }}{% endif %}</div>
+        <div class="small meeting-people">With {% for person in meeting.attendees.all %}{% if person.pk != meeting.organizer_id %}{{ person.get_full_name|default:person.username }}{% if not forloop.last %}, {% endif %}{% endif %}{% empty %}no one yet{% endfor %}</div>
+        <div class="meeting-tags">
+          {% if meeting.live and meeting.joinable %}<span class="status-pill status-good">Live now</span>{% elif meeting.joinable %}<span class="status-pill status-active">Open to join</span>{% endif %}
+          {% if meeting.tag != "STANDARD" %}<span class="priority-pill priority-{% if meeting.tag == 'URGENT' %}urgent{% else %}high{% endif %}">{{ meeting.get_tag_display }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="row-actions meeting-actions">
+        {% if meeting.joinable %}<a class="btn btn-solid btn-sm" href="{% url 'meeting_room' meeting.room_code %}">Join</a>{% else %}<span class="small text-secondary">Opens {{ meeting.opens_at|date:"g:i A" }}</span>{% endif %}
+        {% if meeting.can_manage %}
+          {% if meeting.live %}<form method="post" action="{% url 'meeting_end' meeting.room_code %}" onsubmit="return confirm('End this meeting for everyone?');">{% csrf_token %}<button class="btn btn-quiet btn-sm" type="submit">End</button></form>
+          {% else %}<form method="post" action="{% url 'meeting_cancel' meeting.room_code %}" onsubmit="return confirm('Cancel this meeting? Everyone invited will be told.');">{% csrf_token %}<button class="btn btn-quiet btn-sm" type="submit">Cancel</button></form>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state"><strong>No meetings coming up</strong><span>{% if can_schedule %}Schedule one with the form{% else %}Meetings your care team schedules with you will appear here{% endif %}.</span></div>
+    {% endfor %}
+
+    {% if past %}
+    <div class="panel-heading panel-heading-sub"><h2>Past and cancelled</h2></div>
+    {% for meeting in past %}
+    <div class="list-row meeting-row meeting-past">
+      <div class="row-main"><strong>{{ meeting.title }}</strong><div class="small">{{ meeting.scheduled_at|date:"M j, g:i A" }} <span class="dot-separator">·</span> {{ meeting.get_status_display }}</div></div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  {% if can_schedule %}
+  <section class="panel meeting-form-panel" aria-labelledby="schedule-meeting">
+    <div class="panel-heading"><h2 id="schedule-meeting">Schedule a meeting</h2></div>
+    <form method="post" action="{% url 'meeting_create' %}" class="panel-body" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+      {% if not form.fields.attendees.queryset.exists %}<div class="form-errors" role="status"><p>{% if user.role == "DOCTOR" %}You can invite patients once they have a case or appointment with you.{% else %}There is no one you can invite yet.{% endif %}</p></div>{% endif %}
+      {% for field in form %}
+        {% if field.name == "start_now" %}
+        <div class="form-check field">{{ field|add_class:"form-check-input" }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+        {% else %}
+        <div class="field{% if field.errors %} has-error{% endif %}">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.errors %}{{ field|add_class:"form-control is-invalid" }}{% else %}{{ field }}{% endif %}
+          {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      <button class="btn btn-solid w-100" type="submit">Schedule meeting</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(() => {
+  const now = document.getElementById("id_start_now");
+  const when = document.getElementById("id_scheduled_at");
+  if (!now || !when) return;
+  const sync = () => { when.disabled = now.checked; when.closest(".field").style.opacity = now.checked ? .5 : 1; };
+  now.addEventListener("change", sync); sync();
+})();
+</script>{% endblock %}

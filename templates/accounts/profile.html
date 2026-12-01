@@ -1,4 +1,12 @@
-{% extends "base.html" %}{% load form_tags %}{% block title %}My profile{% endblock %}{% block content %}
-<div class="form-card card shadow-sm"><div class="card-body p-4"><h1 class="h3">My profile</h1><p class="text-secondary">Keep your contact and account details current.</p><form method="post" enctype="multipart/form-data">{% csrf_token %}<h2 class="h5 mt-3">Account details</h2>{% for field in account_form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field|add_class:"form-control" }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
-{% if form %}<hr><h2 class="h5">Patient details</h2>{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field|add_class:"form-control" }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}{% endif %}
-<button class="btn btn-primary">Save profile</button> <a class="btn btn-outline-secondary" href="{% url 'password_change' %}">Change password</a></form></div></div>{% endblock %}
+{% extends "base.html" %}{% load form_tags %}{% block title %}Your profile{% endblock %}{% block content %}
+<section class="form-card">
+  <h1>Your profile</h1>
+  <p>Keep your contact and account details current.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    <h2>Account details</h2>
+    {% for field in account_form %}<div class="field{% if field.errors %} has-error{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.errors %}{{ field|add_class:"form-control is-invalid" }}{% else %}{{ field|add_class:"form-control" }}{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    {% if form %}<h2>Patient details</h2>
+    {% for field in form %}<div class="field{% if field.errors %} has-error{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.errors %}{{ field|add_class:"form-control is-invalid" }}{% else %}{{ field|add_class:"form-control" }}{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}{% endif %}
+    <div class="form-actions"><button class="btn btn-solid" type="submit">Save profile</button><a class="btn btn-quiet" href="{% url 'password_change' %}">Change password</a></div>
+  </form>
+</section>{% endblock %}

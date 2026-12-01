@@ -37,3 +37,50 @@ def staff_chat_peers(user):
         admins = User.objects.filter(role=User.Role.ADMIN, is_active=True)
         return admins.order_by("-is_superuser", "last_name", "first_name")
     return User.objects.none()
+
+
+# ---------- Video meetings ----------
+
+def meeting_invitees(user):
+    """People this user may invite to a meeting.
+
+    Superadmin: everyone. Admin: doctors. Doctor: their own patients (via a case or an appointment).
+    Patients cannot schedule meetings.
+    """
+    from appointments.models import Appointment
+    from cases.models import Case
+
+    if not user.is_authenticated:
+        return User.objects.none()
+    people = User.objects.filter(is_active=True).exclude(pk=user.pk)
+    if user.is_superuser:
+        return people.order_by("role", "first_name", "last_name", "username")
+    if user.role == User.Role.ADMIN:
+        return people.filter(role=User.Role.DOCTOR, is_superuser=False).order_by("first_name", "last_name")
+    if user.role == User.Role.DOCTOR:
+        patient_ids = set(Case.objects.filter(doctor=user).values_list("patient_id", flat=True))
+        patient_ids |= set(Appointment.objects.filter(doctor=user).values_list("patient_id", flat=True))
+        return people.filter(role=User.Role.PATIENT, pk__in=patient_ids).order_by("first_name", "last_name")
+    return User.objects.none()
+
+
+def can_schedule_meetings(user):
+    return user.is_authenticated and (user.is_superuser or user.role in (User.Role.ADMIN, User.Role.DOCTOR))
+
+
+def is_meeting_host(user, meeting):
+    return user.is_authenticated and (user.is_superuser or meeting.organizer_id == user.pk)
+
+
+def can_join_meeting(user, meeting):
+    if not user.is_authenticated or not user.is_active:
+        return False
+    return is_meeting_host(user, meeting) or meeting.attendees.filter(pk=user.pk).exists()
+
+
+def visible_meetings(user):
+    from .models import StaffMeeting
+
+    if user.is_superuser:
+        return StaffMeeting.objects.all()
+    return StaffMeeting.objects.filter(Q(organizer=user) | Q(attendees=user)).distinct()

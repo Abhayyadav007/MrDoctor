@@ -1,0 +1,55 @@
+/* Full-page particle layer --------------------------------------------------
+   Contract: the canvas sits fixed behind everything at z-index 0; page content
+   is lifted above it and keeps transparent backgrounds, so the particles read
+   as part of the page itself. */
+.scene-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  contain: strict;
+}
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+html[data-scene="live"] .scene-canvas,
+html[data-scene="reduced"] .scene-canvas { opacity: 1; }
+
+.site > main,
+.site > footer { position: relative; z-index: 1; }
+
+/* Hero portrait box: now just an invisible anchor the figure is drawn over. */
+.hero-stage .portrait-frame {
+  background: transparent;
+  overflow: visible;
+}
+.portrait-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 8%;
+}
+.portrait-fallback img { width: 100%; height: 100%; object-fit: contain; }
+html[data-scene="fallback"] .portrait-fallback { display: grid; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-canvas { transition: none; }
+}
+
+/* Hero figure can be dragged to rotate (handled by the scene on window). */
+html[data-scene="live"] .hero-stage .portrait-frame { cursor: grab; }
+html[data-scene-dragging] .hero-stage .portrait-frame,
+html[data-scene-dragging] body { cursor: grabbing; user-select: none; }
+
+/* Contact: the closing head is full width, so its paper scrim (styles.css)
+   also covered the chat bubble drawn to the right of the headline and washed
+   it (and its teal cross) out to ~30%. On wide screens keep the scrim on the
+   text column only. */
+@media (min-width: 960px) {
+  .closing .closing-head::before { right: auto; width: min(calc(100% + 128px), 900px); }
+}

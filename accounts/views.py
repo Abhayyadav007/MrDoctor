@@ -16,8 +16,11 @@ from .models import DoctorProfile, PatientProfile, User
 from .services import remove_account
 
 
-class DashboardView(LoginRequiredMixin, View):
+class DashboardView(View):
     def get(self, request):
+        if not request.user.is_authenticated:
+            return render(request, "clinic.html")
+
         user = request.user
         if user.role == User.Role.ADMIN or user.is_superuser:
             statuses = list(Case.objects.values("status").annotate(total=Count("id")).order_by("status"))
@@ -103,7 +106,8 @@ class PatientDirectoryView(RoleRequiredMixin, ListView):
 
 
 class DoctorCreateView(RoleRequiredMixin, View):
-    allowed_roles = (User.Role.ADMIN,)
+    # Only the superadmin may add doctors (RoleRequiredMixin always lets the superuser through).
+    allowed_roles = ()
     template_name = "accounts/doctor_create.html"
 
     def get(self, request):

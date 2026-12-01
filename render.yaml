@@ -19,6 +19,27 @@ services:
         value: abhaykumar@example.test
       - key: SUPERADMIN_USERNAME
         value: "12303289"
+      # Creates/resets the superadmin on every start (free plan has no Shell).
+      - key: SUPERADMIN_PASSWORD
+        sync: false
+      - key: TIME_ZONE
+        value: Asia/Kolkata
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
 
 databases:
   - name: patient-case-tracker-db

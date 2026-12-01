@@ -11,7 +11,14 @@ from accounts.models import User
 
 
 class Command(BaseCommand):
-    help = "Create or securely reset the one configured superadmin account."
+    help = "Create or reset the one configured superadmin account."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--password",
+            help="Set this password without prompting. Skips Django's password-strength rules, "
+                 "so short or all-number passwords are accepted.",
+        )
 
     def handle(self, *args, **options):
         email = settings.SUPERADMIN_EMAIL
@@ -29,16 +36,20 @@ class Command(BaseCommand):
         if username_owner.exists():
             raise CommandError(f"The configured superadmin username {username} is already in use.")
 
-        password = getpass(f"New password for {email}: ")
-        confirmation = getpass("Confirm password: ")
-        if not password or password != confirmation:
-            raise CommandError("Passwords are empty or do not match.")
-
         user = existing or User(username=username, email=email)
-        try:
-            validate_password(password, user=user)
-        except ValidationError as error:
-            raise CommandError(str(error)) from error
+        password = options.get("password")
+        if password is not None:
+            if not password:
+                raise CommandError("The password cannot be empty.")
+        else:
+            password = getpass(f"New password for {username}: ")
+            confirmation = getpass("Confirm password: ")
+            if not password or password != confirmation:
+                raise CommandError("Passwords are empty or do not match.")
+            try:
+                validate_password(password, user=user)
+            except ValidationError as error:
+                raise CommandError(str(error)) from error
 
         with transaction.atomic():
             user.username = username
@@ -54,4 +65,4 @@ class Command(BaseCommand):
                 email=email,
                 defaults={"primary": True, "verified": True},
             )
-        self.stdout.write(self.style.SUCCESS(f"Superadmin ready: {email}"))
+        self.stdout.write(self.style.SUCCESS(f"Superadmin ready: username {username} (log in by choosing Admins)"))

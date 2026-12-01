@@ -15,4 +15,4 @@ RUN python manage.py collectstatic --noinput
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "python manage.py migrate && daphne -b 0.0.0.0 -p ${PORT:-10000} config.asgi:application"]
+CMD ["sh", "-c", "python manage.py migrate && if [ -n \"$SUPERADMIN_PASSWORD\" ]; then python manage.py create_superadmin --password \"$SUPERADMIN_PASSWORD\"; fi && daphne -b 0.0.0.0 -p ${PORT:-10000} config.asgi:application"]

@@ -1,0 +1,238 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0c">
+  <script>
+    const root = document.documentElement;
+    root.classList.add("js");
+    try {
+      root.dataset.theme = localStorage.getItem("caretrack-theme") === "light" ? "light" : "dark";
+      if (localStorage.getItem("caretrack-landing-intro") === "done") root.classList.add("intro-seen");
+    } catch {
+      root.dataset.theme = "dark";
+    }
+  </script>
+  <title>CareTrack — Systems that hold up</title>
+  <meta name="description" content="A thoughtful patient case tracker for care teams and the people they support.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=7">
+</head>
+<body class="studio-site">
+  <div class="preloader" data-preloader role="status" aria-live="polite">
+    <div class="preloader-content">
+      <div class="preloader-mark" aria-hidden="true"><span>+</span></div>
+      <p class="preloader-label"><i></i><span data-loading-label>Preparing CareTrack</span><b data-loading-percent>00%</b></p>
+      <div class="loading-track" aria-hidden="true"><i data-loading-progress></i></div>
+      <span class="loading-caption mono-label">A PATIENT CASE TRACKER / INITIALIZING</span>
+    </div>
+    <div class="swarm-layer" data-swarm-layer aria-hidden="true"></div>
+  </div>
+
+  <div class="cursor-overlay" data-cursor-overlay aria-hidden="true"></div>
+
+  <main>
+    <section class="hero build-section" id="top" data-build-section="hero">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <header class="site-header">
+        <a class="wordmark build-target" data-build="brand" href="{% url 'dashboard' %}" aria-label="CareTrack home">
+          <span class="logo-tile" aria-hidden="true">+</span><span>caretrack<span class="wordmark-dot">.</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="build-target" data-build="nav-practice" href="#services">Practice</a>
+          <a class="build-target" data-build="nav-work" href="#work">Work</a>
+          <a class="build-target" data-build="nav-clients" href="#clients">Clients</a>
+          <a class="build-target" data-build="nav-about" href="#about">About</a>
+          <a class="build-target" data-build="nav-blog" href="#journal">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <button class="mode-toggle build-target" data-build="mode-toggle" data-theme-toggle type="button" aria-label="Switch to light mode" aria-pressed="false"><span></span><i></i></button>
+          <span class="mode-toggle build-target" data-build="language-toggle" aria-label="Language: English">EN</span>
+          <a class="github-button build-target" data-build="github" href="https://github.com/Abhayyadav007/MrDoctor" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+
+      <div class="hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow build-target" data-build="eyebrow"><span class="eyebrow-dot"></span> INDEPENDENT CARE TECHNOLOGY</p>
+          <h1 class="hero-title build-target" data-build="headline" aria-label="Systems that hold up">
+            <span class="type-line">Systems that</span><br>
+            <span class="type-line title-muted">hold up.</span><span class="typing-caret" aria-hidden="true"></span>
+          </h1>
+          <p class="hero-lede build-target" data-build="lede">
+            <span class="copy-line">Good care depends on clear communication and reliable systems.</span>
+            <span class="copy-line">CareTrack brings cases, visits, and care teams together—</span>
+            <span class="copy-line">so people can focus on what matters.</span>
+          </p>
+          <div class="hero-ctas build-target" data-build="hero-ctas">
+            <a class="button button-blue" href="{% url 'account_signup' %}">Explore the patient portal <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="{% url 'account_login' %}">Sign in <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-footnote build-target" data-build="hero-footnote"><span class="status-pulse"></span> Built for patient and clinician workflows</div>
+        </div>
+
+        <div class="hero-art build-target" data-build="hero-object" data-hero-scene>
+          <div class="object-orbit orbit-a" aria-hidden="true"></div>
+          <div class="object-orbit orbit-b" aria-hidden="true"></div>
+          <div class="object-cross cross-a" aria-hidden="true">+</div>
+          <div class="object-cross cross-b" aria-hidden="true">+</div>
+          <div class="object-wire" aria-hidden="true"></div>
+          <canvas class="hero-canvas" data-hero-canvas aria-label="Slowly rotating blue ribbon with warm orange nodes"></canvas>
+          <div class="hero-object-fallback" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+          <span class="object-caption mono-label">CARE SYSTEM / 01</span>
+        </div>
+      </div>
+
+      <div class="hero-bottom build-target" data-build="hero-bottom">
+        <span class="mono-label"><b>[01]</b> PRODUCTS AND PUBLIC WORK</span>
+        <span class="hero-scroll mono-label">SCROLL TO EXPLORE <i>↓</i></span>
+        <span class="hero-coordinate mono-label">37°46' N&nbsp; 122°25' W</span>
+      </div>
+      <span class="hero-spark spark-one" aria-hidden="true">+</span>
+      <span class="hero-spark spark-two" aria-hidden="true">+</span>
+    </section>
+
+    <section class="content-section services build-section" id="services" data-build-section="services">
+      <div class="section-top">
+        <p class="eyebrow"><span class="eyebrow-dot orange"></span> [02] WHAT WE BUILD</p>
+        <span class="mono-label section-index">A MORE CONNECTED CARE EXPERIENCE</span>
+      </div>
+      <div class="section-heading">
+        <h2 class="build-target" data-build="services-heading"><span class="type-line">Less scattered.</span><br><span class="title-muted type-line">More considered.</span></h2>
+        <p class="section-intro build-target" data-build="services-intro">The details of care add up. We make the everyday work easier to follow, share, and act on.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card build-target" data-build="service-one">
+          <span class="card-topline"></span><span class="card-number mono-label">01 / RECORDS</span>
+          <span class="card-icon" aria-hidden="true">↗</span>
+          <h3 class="type-line">Case management</h3>
+          <p>Keep patient cases, visit notes, and attachments organized around the full care journey.</p>
+          <span class="card-cross" aria-hidden="true">+</span>
+        </article>
+        <article class="service-card build-target" data-build="service-two">
+          <span class="card-topline"></span><span class="card-number mono-label">02 / COORDINATION</span>
+          <span class="card-icon" aria-hidden="true">⌁</span>
+          <h3 class="type-line">Care coordination</h3>
+          <p>Bring patients and their assigned clinicians into one clear, private conversation.</p>
+          <span class="card-cross" aria-hidden="true">+</span>
+        </article>
+        <article class="service-card build-target" data-build="service-three">
+          <span class="card-topline"></span><span class="card-number mono-label">03 / DELIVERY</span>
+          <span class="card-icon" aria-hidden="true">◷</span>
+          <h3 class="type-line">Appointment workflows</h3>
+          <p>Request, review, and keep track of upcoming visits without losing the context.</p>
+          <span class="card-cross" aria-hidden="true">+</span>
+        </article>
+      </div>
+      <div class="section-scanline" data-scanline aria-hidden="true"></div>
+    </section>
+
+    <section class="content-section work build-section" id="work" data-build-section="work">
+      <div class="section-top">
+        <p class="eyebrow"><span class="eyebrow-dot orange"></span> [03] SELECTED WORK</p>
+        <span class="mono-label section-index">PRODUCTS / INTERFACES / SYSTEMS</span>
+      </div>
+      <div class="section-heading">
+        <h2 class="build-target" data-build="work-heading"><span class="type-line">Proof lives in</span><br><span class="title-muted type-line">what we run.</span></h2>
+        <p class="section-intro build-target" data-build="work-intro">A working product built around real care workflows—designed to keep the human details in view.</p>
+      </div>
+      <div class="project-grid">
+        <article class="project-card project-feature build-target" data-build="project-caretrack">
+          <div class="project-art caretrack-art" aria-hidden="true">
+            <div class="mock-window"><div class="mock-window-bar"><i></i><i></i><i></i><span>caretrack / overview</span></div><div class="mock-window-body"><div class="mock-sidebar"><b>+</b><i></i><i></i><i></i></div><div class="mock-dashboard"><span class="mock-kicker">PATIENT OVERVIEW</span><b>Your care, connected.</b><div class="mock-panels"><i></i><i></i><i></i></div><div class="mock-chart"><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div></div>
+            <span class="art-cross art-cross-a">+</span><span class="art-cross art-cross-b">+</span>
+          </div>
+          <div class="project-meta"><span class="tag-chip">CARE PLATFORM</span><span class="live-status"><i></i> PRODUCT DEMO</span></div>
+          <h3 class="type-line">Patient Case Tracker</h3>
+          <p>A connected workspace for patient cases, appointments, visit history, and secure care-team conversations.</p>
+          <a class="project-link" href="{% url 'account_signup' %}">Explore the portal <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="project-card build-target" data-build="project-clinical">
+          <div class="project-art clinical-art" aria-hidden="true">
+            <div class="clinical-sheet"><span class="clinical-label">VISIT SUMMARY / 008</span><b>Care, in context.</b><i class="clinical-rule"></i><i class="clinical-rule short"></i><div class="clinical-stamp">CT</div><span class="clinical-foot">PATIENT RECORD / PRIVATE</span></div>
+            <span class="art-cross art-cross-c">+</span>
+          </div>
+          <div class="project-meta"><span class="tag-chip">CLINICAL UI</span><span class="live-status"><i></i> INTERFACE STUDY</span></div>
+          <h3 class="type-line">The details matter.</h3>
+          <p>Small interface decisions that make complex information easier to scan and understand.</p>
+          <a class="project-link" href="#services">See the approach <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+      <div class="section-scanline" data-scanline aria-hidden="true"></div>
+    </section>
+
+    <section class="clients-section build-section" id="clients" data-build-section="clients">
+      <div class="section-top">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> [04] WHO IT'S FOR</p>
+        <span class="mono-label section-index">MADE FOR THE PEOPLE IN THE LOOP</span>
+      </div>
+      <div class="clients-content">
+        <h2 class="build-target" data-build="clients-heading"><span class="type-line">Care is a team</span><br><span class="title-muted type-line">sport.</span></h2>
+        <div class="clients-copy build-target" data-build="clients-copy">
+          <p>For patients keeping track of the next step. For clinicians balancing a full day of care. For administrators helping the whole practice stay in sync.</p>
+          <div class="audience-list"><span>PATIENTS <i>↗</i></span><span>CLINICIANS <i>↗</i></span><span>CARE TEAMS <i>↗</i></span></div>
+        </div>
+      </div>
+      <div class="section-scanline" data-scanline aria-hidden="true"></div>
+    </section>
+
+    <section class="about-section build-section" id="about" data-build-section="about">
+      <div class="about-aside">
+        <p class="eyebrow"><span class="eyebrow-dot orange"></span> [05] THE APPROACH</p>
+        <span class="about-index mono-label">THOUGHTFUL BY DESIGN</span>
+      </div>
+      <div class="about-main">
+        <h2 class="build-target" data-build="about-heading"><span class="type-line">Technology should</span><br><span class="title-muted type-line">make room for care.</span></h2>
+        <p class="about-copy build-target" data-build="about-copy">CareTrack is built around a simple idea: the systems behind care should feel clear, dependable, and respectful of the people using them. No noise for noise's sake. Just the right details, close at hand.</p>
+        <div class="about-note build-target" data-build="about-note"><span class="note-mark">+</span><span>Designed for clarity.<br><b>Built for real workflows.</b></span><span class="mono-label">CT / 2026</span></div>
+      </div>
+      <div class="section-scanline" data-scanline aria-hidden="true"></div>
+    </section>
+
+    <section class="journal-section build-section" id="journal" data-build-section="journal">
+      <div class="section-top">
+        <p class="eyebrow"><span class="eyebrow-dot orange"></span> [06] FIELD NOTES</p>
+        <a class="mono-label journal-all" href="#contact">NOTES FROM THE WORK <span>↗</span></a>
+      </div>
+      <h2 class="build-target" data-build="journal-heading"><span class="type-line">A few things</span> <span class="title-muted type-line">we think about.</span></h2>
+      <div class="journal-grid">
+        <a class="journal-card build-target" data-build="journal-one" href="#services"><span class="journal-date mono-label">01 / SYSTEMS</span><h3 class="type-line">The quiet value of a well-run workflow</h3><span class="journal-arrow">↗</span></a>
+        <a class="journal-card build-target" data-build="journal-two" href="#work"><span class="journal-date mono-label">02 / INTERFACES</span><h3 class="type-line">Designing for the moment between visits</h3><span class="journal-arrow">↗</span></a>
+        <a class="journal-card build-target" data-build="journal-three" href="#about"><span class="journal-date mono-label">03 / CARE</span><h3 class="type-line">Clarity is a form of care</h3><span class="journal-arrow">↗</span></a>
+      </div>
+      <div class="section-scanline" data-scanline aria-hidden="true"></div>
+    </section>
+
+    <section class="contact-section build-section" id="contact" data-build-section="contact">
+      <div class="contact-decoration" aria-hidden="true"><span>+</span><span>+</span><span>+</span></div>
+      <p class="eyebrow build-target" data-build="contact-eyebrow"><span class="eyebrow-dot"></span> [07] NEXT STEP</p>
+      <h2 class="build-target" data-build="contact-heading" aria-label="Have a difficult care system to think through?"><span class="type-line">Have a difficult</span><br><span class="title-muted type-line">care system to think through?</span></h2>
+      <div class="contact-card build-target" data-build="contact-card">
+        <div><span class="mono-label">START HERE</span><p>Sign in to pick up where your care team left off.</p></div>
+        <div class="contact-actions">
+          <a class="button button-white" href="{% url 'account_login' %}">Open the patient portal <span aria-hidden="true">↗</span></a>
+          <a class="contact-github" href="https://github.com/Abhayyadav007/MrDoctor" target="_blank" rel="noopener noreferrer">Follow on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="section-scanline" data-scanline aria-hidden="true"></div>
+    </section>
+
+    <footer class="site-footer build-section" data-build-section="footer" data-build="footer">
+      <a class="wordmark footer-wordmark" href="{% url 'dashboard' %}"><span class="logo-tile" aria-hidden="true">+</span><span>caretrack<span class="wordmark-dot">.</span></span></a>
+      <span class="mono-label">A PATIENT CASE TRACKER / BUILT WITH CARE</span>
+      <a class="mono-label" href="{% url 'account_signup' %}">CREATE AN ACCOUNT <span>↗</span></a>
+    </footer>
+  </main>
+  <div class="outro-trails" data-outro-trails aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js"></script>
+  <script src="{% static 'js/choreography.config.js' %}?v=4"></script>
+  <script src="{% static 'js/landing_build.js' %}?v=5" defer></script>
+  <script type="module" src="{% static 'js/hero_scene.js' %}?v=3"></script>
+</body>
+</html>

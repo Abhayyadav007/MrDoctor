@@ -54,6 +54,10 @@ The Blueprint uses Render's **free** plans for a demo. Free Render Postgres expi
 
 ## Local Python setup
 
+### Clinic landing page characters
+
+The patient and doctor GLBs are original generic models generated locally with Three.js; no external model service or real-person likeness is used. To recreate them, run `cd frontend && npm run generate:models`. The files are written to `frontend/public/models/` and are bundled by Vite. Replace them with your own appropriately licensed GLBs at the same paths if you want different characters; regular frontend builds preserve those replacements.
+
 You can run Django directly on your computer while using your own PostgreSQL installation or Docker-managed PostgreSQL. For a local Homebrew PostgreSQL:
 
 ```bash

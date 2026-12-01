@@ -33,7 +33,7 @@
   </div>
   <div class="col-lg-5">
     <section class="panel p-4 mb-4">
-      <h2 class="h5">Schedule a staff meeting</h2>
+      <h2 class="h5">Schedule a staff meeting</h2><p class="small"><a class="link" href="{% url 'meeting_list' %}">Open Meetings</a> to invite patients too, or to start a meeting now.</p>
       <p class="small text-secondary">Choose attendees and a priority tag. Attendees will see the meeting in their team workspace.</p>
       <form method="post" action="{% url 'staff_meeting_create' %}">{% csrf_token %}
         {% for field in meeting_form %}
@@ -54,7 +54,7 @@
             <span class="badge {% if meeting.tag == 'URGENT' %}text-bg-danger{% elif meeting.tag == 'IMPORTANT' %}text-bg-warning{% else %}text-bg-light{% endif %}">{{ meeting.get_tag_display }}</span>
             <div class="small text-secondary mt-1">With {% for attendee in meeting.attendees.all %}{% if not attendee.pk == user.pk %}{{ attendee.get_full_name|default:attendee.username }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</div>
           </div>
-          {% if meeting.organizer_id == user.pk %}<form method="post" action="{% url 'staff_meeting_cancel' meeting.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}
+          <div class="d-flex gap-2 align-items-start"><a class="btn btn-sm btn-solid" href="{% url 'meeting_room' meeting.room_code %}">Join</a>{% if meeting.organizer_id == user.pk %}<form method="post" action="{% url 'staff_meeting_cancel' meeting.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</div>
         </div>
       {% empty %}<p class="empty-state">No upcoming meetings.</p>{% endfor %}
     </section>

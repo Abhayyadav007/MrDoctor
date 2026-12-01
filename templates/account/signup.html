@@ -1,8 +1,36 @@
 {% extends "base.html" %}{% load form_tags socialaccount %}{% block title %}Create account{% endblock %}
-{% block content %}<div class="auth-layout">
-<aside class="auth-promo"><div><div class="auth-promo-mark"><i class="bi bi-heart-pulse-fill"></i></div><span class="welcome-tag mt-4">CARE THAT KEEPS YOU CONNECTED</span><h1>A little more clarity in your care.</h1><p>Create your private patient account to keep your appointments, case history and doctor conversations in one place.</p><div class="auth-benefits"><span><i class="bi bi-check-circle"></i> Simple, personal health overview</span><span><i class="bi bi-check-circle"></i> Talk directly with your doctor</span><span><i class="bi bi-check-circle"></i> Your details stay private</span></div></div><div class="auth-promo-footer"><i class="bi bi-shield-lock me-1"></i> Built around your care and privacy.</div></aside>
-<div class="auth-panel"><div class="auth-card"><h2>Create your account</h2><p class="auth-subtitle">A few details to get your care journey started.</p>
-<form method="post" action="{% url 'account_signup' %}">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field|add_class:"form-control" }}{% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}{% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}</div>{% endfor %}{{ redirect_field }}<button class="btn btn-primary w-100"><i class="bi bi-person-check me-2"></i>Create patient account</button></form>
-{% if google_oauth_enabled %}<div class="divider my-3"><span>or sign up with</span></div><a class="btn btn-outline-secondary w-100" href="{% provider_login_url 'google' process='signup' %}"><i class="bi bi-google me-2"></i>Google</a>{% endif %}
-<p class="auth-switch">Already have an account? <a href="{% url 'account_login' %}">Sign in</a></p><div class="auth-security"><i class="bi bi-shield-lock-fill me-1"></i> Your connection is protected</div>
-</div></div></div>{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-intro">
+    <h1>Care that meets you where you are.</h1>
+    <p>Create a private patient account to keep appointments, case history and doctor conversations together.</p>
+    <ul class="auth-points">
+      <li>Book visits and follow their progress</li>
+      <li>Talk directly with your care team</li>
+      <li>Your details stay private</li>
+    </ul>
+  </section>
+  <section class="auth-card" aria-labelledby="signup-title">
+    <h2 id="signup-title">Create your account</h2>
+    <p class="auth-subtitle">Patient accounts only. Doctors and admins are added by their clinic.</p>
+    {% if google_oauth_enabled %}
+    <a class="btn btn-google w-100" href="{% provider_login_url 'google' process='signup' %}"><svg class="google-mark" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A8.97 8.97 0 0 0 9 0 9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg><span>Sign up with Google</span></a>
+    <div class="auth-divider"><span>or use your email</span></div>
+    {% endif %}
+    <form method="post" action="{% url 'account_signup' %}" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+      {% for field in form %}
+      <div class="field{% if field.errors %} has-error{% endif %}">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.errors %}{{ field|add_class:"form-control is-invalid" }}{% else %}{{ field|add_class:"form-control" }}{% endif %}
+        {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+      </div>
+      {% endfor %}
+      {{ redirect_field }}
+      <button class="btn btn-solid w-100" type="submit">Create account</button>
+    </form>
+    <div class="auth-links"><span>Already have an account? <a class="link" href="{% url 'account_login' %}">Log in</a></span></div>
+  </section>
+</div>
+{% endblock %}

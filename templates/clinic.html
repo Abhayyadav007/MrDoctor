@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f3f0">
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem("clinic-theme") === "dark" ? "dark" : "light";
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+    // Enable pre-reveal motion states before first paint; fall back to fully
+    // visible content if the app never signals that motion is ready.
+    document.documentElement.classList.add("js-motion");
+    setTimeout(function () {
+      if (!document.documentElement.classList.contains("motion-ready")) {
+        document.documentElement.classList.remove("js-motion");
+      }
+    }, 3000);
+  </script>
+  <title>CareTrack — Care that meets you where you are</title>
+  <meta name="description" content="A connected space for patients, doctors, and thoughtful care.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{% static 'clinic/clinic.css' %}?v=22e57e373881">
+</head>
+<body>
+  <div id="clinic-root" data-login-url="{% url 'account_login' %}" data-signup-url="{% url 'account_signup' %}">
+    {% include "clinic_markup.html" %}
+  </div>
+  <script type="module" src="{% static 'clinic/clinic.js' %}?v=381e17a77831"></script>
+</body>
+</html>

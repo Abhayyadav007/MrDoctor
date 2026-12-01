@@ -13,7 +13,7 @@
     <section class="panel mb-4">
       <div class="panel-heading"><div><span class="section-kicker">CALENDAR</span><h2 class="h5 mb-0">My staff meetings</h2></div></div>
       {% for meeting in meetings %}
-        <div class="appointment-row"><div class="row-main"><strong>{{ meeting.title }}</strong><div class="small text-secondary">{{ meeting.scheduled_at|date:"D, M j · g:i A" }} · Organizer: {{ meeting.organizer.get_full_name|default:meeting.organizer.username }}</div><span class="badge {% if meeting.tag == 'URGENT' %}text-bg-danger{% elif meeting.tag == 'IMPORTANT' %}text-bg-warning{% else %}text-bg-light{% endif %}">{{ meeting.get_tag_display }}</span><span class="badge text-bg-light">{{ meeting.get_status_display }}</span>{% if meeting.details %}<div class="small text-secondary mt-1">{{ meeting.details }}</div>{% endif %}</div></div>
+        <div class="appointment-row"><div class="row-main"><strong>{{ meeting.title }}</strong><div class="small text-secondary">{{ meeting.scheduled_at|date:"D, M j · g:i A" }} · Organizer: {{ meeting.organizer.get_full_name|default:meeting.organizer.username }}</div><span class="badge {% if meeting.tag == 'URGENT' %}text-bg-danger{% elif meeting.tag == 'IMPORTANT' %}text-bg-warning{% else %}text-bg-light{% endif %}">{{ meeting.get_tag_display }}</span><span class="badge text-bg-light">{{ meeting.get_status_display }}</span>{% if meeting.status == "SCHEDULED" %}<a class="btn btn-sm btn-solid" href="{% url 'meeting_room' meeting.room_code %}">Join</a>{% endif %}{% if meeting.details %}<div class="small text-secondary mt-1">{{ meeting.details }}</div>{% endif %}</div></div>
       {% empty %}<p class="empty-state">No staff meetings scheduled.</p>{% endfor %}
     </section>
     <section class="panel">

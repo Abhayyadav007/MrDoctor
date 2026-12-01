@@ -1,38 +1,21 @@
-{% extends "base.html" %}
-{% block title %}Continue with Google{% endblock %}
+{% extends "base.html" %}{% block title %}Continue with Google{% endblock %}
 {% block content %}
 <div class="auth-layout">
-  <aside class="auth-promo">
-    <div>
-      <div class="auth-promo-mark"><i class="bi bi-heart-pulse-fill"></i></div>
-      <span class="welcome-tag mt-4">SECURE ACCOUNT ACCESS</span>
-      <h1>Your care, connected with Google.</h1>
-      <p>Continue securely to connect your Google account with your private patient portal.</p>
-      <div class="auth-benefits">
-        <span><i class="bi bi-check-circle"></i> Secure Google authentication</span>
-        <span><i class="bi bi-check-circle"></i> Your password stays with Google</span>
-        <span><i class="bi bi-check-circle"></i> Your care details stay private</span>
-      </div>
-    </div>
-    <div class="auth-promo-footer"><i class="bi bi-shield-lock me-1"></i> You’ll be redirected to Google to continue.</div>
-  </aside>
-  <div class="auth-panel">
-    <div class="auth-card">
-      <span class="case-symbol mb-3"><i class="bi bi-google"></i></span>
-      {% if process == "connect" %}
-      <h2>Connect your Google account</h2>
-      <p class="auth-subtitle">You’re about to connect Google to your Patient Case Tracker account.</p>
-      {% else %}
-      <h2>Continue with Google</h2>
-      <p class="auth-subtitle">You’re leaving Patient Case Tracker briefly to securely sign in with Google.</p>
-      {% endif %}
-      <form method="post">
-        {% csrf_token %}
-        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-up-right me-2"></i>Continue to Google</button>
-      </form>
-      <a class="btn btn-outline-secondary w-100 mt-2" href="{% url 'account_login' %}">Cancel and return to sign in</a>
-      <div class="auth-security"><i class="bi bi-shield-lock-fill me-1"></i> Google handles your authentication securely</div>
-    </div>
-  </div>
+  <section class="auth-intro">
+    <h1>{% if process == "connect" %}Connect your Google account.{% else %}One step to go.{% endif %}</h1>
+    <p>Google confirms who you are, then sends you straight back to your patient account. Your Google password is never shared with us.</p>
+    <ul class="auth-points">
+      <li>Available for patient accounts</li>
+      <li>Doctors and admins log in with their username and password</li>
+    </ul>
+  </section>
+  <section class="auth-card" aria-labelledby="google-title">
+    <h2 id="google-title">{% if process == "connect" %}Connect Google{% else %}Continue with Google{% endif %}</h2>
+    <p class="auth-subtitle">You'll leave CareTrack briefly to sign in with Google.</p>
+    <form method="post">{% csrf_token %}
+      <button class="btn btn-google w-100" type="submit"><svg class="google-mark" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A8.97 8.97 0 0 0 9 0 9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg><span>Continue to Google</span></button>
+    </form>
+    <div class="auth-links"><a class="link" href="{% url 'account_login' %}">Back to log in</a></div>
+  </section>
 </div>
 {% endblock %}

@@ -41,6 +41,21 @@ class PatientSocialAccountAdapter(DefaultSocialAccountAdapter):
                 email=email,
                 defaults={"verified": True},
             )
+        if sociallogin.is_existing:
+            self._trust_google_verified_emails(sociallogin.user, sociallogin)
+
+    @staticmethod
+    def _trust_google_verified_emails(user, sociallogin):
+        """Google has already verified these addresses, so never ask the patient to confirm them again."""
+        for address in sociallogin.email_addresses:
+            if not address.verified:
+                continue
+            EmailAddress.objects.filter(user=user, email__iexact=address.email).update(verified=True)
+        if not EmailAddress.objects.filter(user=user, primary=True).exists():
+            verified = EmailAddress.objects.filter(user=user, verified=True).first()
+            if verified:
+                verified.primary = True
+                verified.save(update_fields=["primary"])
 
     def populate_user(self, request, sociallogin, data):
         user = super().populate_user(request, sociallogin, data)
@@ -53,4 +68,5 @@ class PatientSocialAccountAdapter(DefaultSocialAccountAdapter):
             user.role = User.Role.PATIENT
             user.save(update_fields=["role"])
         PatientProfile.objects.get_or_create(user=user)
+        self._trust_google_verified_emails(user, sociallogin)
         return user

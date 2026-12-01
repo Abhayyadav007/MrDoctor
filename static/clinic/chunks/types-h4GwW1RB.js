@@ -1,0 +1,1 @@
+const c={patient:"/static/clinic/figures/patient.pcld",doctor:"/static/clinic/figures/doctor.pcld"},t={heart:"/static/clinic/figures/heart.pcld",calendar:"/static/clinic/figures/calendar.pcld",chat:"/static/clinic/figures/chat.pcld"};export{c as FIGURE_URLS,t as SECTION_SHAPE_URLS};

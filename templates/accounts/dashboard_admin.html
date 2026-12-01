@@ -1,12 +1,47 @@
-{% extends "base.html" %}{% block title %}Admin dashboard{% endblock %}
-{% block content %}<section class="page-heading admin-heading mb-4"><div><span class="welcome-tag"><i class="bi bi-speedometer2 me-1"></i> CLINIC ADMINISTRATION</span><h1>Clinic overview</h1><p>A clear snapshot of your patient care operations.</p></div><a class="btn btn-light" href="{% url 'doctor_create' %}"><i class="bi bi-person-plus me-2"></i>Add a doctor</a></section>
-<div class="row g-3 mb-4"><div class="col-md-4"><div class="stat-card"><div class="stat-top"><span class="stat-icon"><i class="bi bi-folder2-open"></i></span><span class="stat-trend">ALL RECORDS</span></div><div class="stat-label">Total cases</div><div class="stat-value">{{ cases }}</div><a href="{% url 'case_list' %}">Review case list <i class="bi bi-arrow-up-right"></i></a></div></div><div class="col-md-4"><div class="stat-card"><div class="stat-top"><span class="stat-icon"><i class="bi bi-people"></i></span><span class="stat-trend">REGISTERED</span></div><div class="stat-label">Patients & users</div><div class="stat-value">{{ users }}</div><a href="{% url 'patient_list' %}">View patient directory <i class="bi bi-arrow-up-right"></i></a></div></div><div class="col-md-4"><div class="stat-card"><div class="stat-top"><span class="stat-icon"><i class="bi bi-person-badge"></i></span><span class="stat-trend">CARE TEAM</span></div><div class="stat-label">Doctors</div><div class="stat-value">{{ doctors }}</div><a href="{% url 'doctor_create' %}">Manage care team <i class="bi bi-arrow-up-right"></i></a></div></div></div>
-<div class="row g-4"><div class="col-lg-6"><section class="panel p-3 h-100 chart-panel"><div class="chart-heading"><div><span class="section-kicker">CASE HEALTH</span><h2 class="h5">Cases by status</h2></div></div><canvas id="statusChart" height="220"></canvas></section></div><div class="col-lg-6"><section class="panel p-3 h-100 chart-panel"><div class="chart-heading"><div><span class="section-kicker">CARE TEAM</span><h2 class="h5">Cases by doctor</h2></div></div><canvas id="doctorChart" height="220"></canvas></section></div><div class="col-12"><section class="panel p-3 chart-panel"><div class="chart-heading"><div><span class="section-kicker">THIS WEEK</span><h2 class="h5">Appointment activity <span class="text-secondary fs-6 fw-normal">· {{ week_appointments }} total</span></h2></div></div><canvas id="appointmentChart" height="100"></canvas></section></div></div>
+{% extends "base.html" %}{% block title %}Clinic overview{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="page-heading-copy">
+    <span class="eyebrow">{% if user.is_superuser %}Superadmin{% else %}Clinic administration{% endif %}</span>
+    <h1>Clinic overview</h1>
+    <p>A clear snapshot of patient care across the clinic.</p>
+  </div>
+  {% if user.is_superuser %}<div class="page-actions"><a class="btn btn-solid" href="{% url 'doctor_create' %}">Add a doctor</a><a class="btn btn-quiet" href="{% url 'admin_create' %}">Add an admin</a></div>{% endif %}
+</header>
+
+<dl class="stat-row">
+  <div class="stat-card"><dt class="stat-label">Total cases</dt><dd class="stat-value">{{ cases }}</dd><dd><a class="link" href="{% url 'case_list' %}">Review case list</a></dd></div>
+  <div class="stat-card"><dt class="stat-label">Patients and users</dt><dd class="stat-value">{{ users }}</dd><dd><a class="link" href="{% url 'patient_list' %}">Patient directory</a></dd></div>
+  <div class="stat-card"><dt class="stat-label">Doctors</dt><dd class="stat-value">{{ doctors }}</dd><dd><a class="link" href="{% url 'workplace_dashboard' %}">Manage care team</a></dd></div>
+</dl>
+
+<div class="dash-grid dash-grid-even">
+  <section class="panel chart-panel" aria-labelledby="chart-status"><div class="chart-heading"><h2 id="chart-status">Cases by status</h2></div><div class="chart-box">{% if statuses %}<canvas id="statusChart" role="img" aria-label="Doughnut chart of cases by status"></canvas>{% else %}<p class="chart-empty">No cases yet.</p>{% endif %}</div></section>
+  <section class="panel chart-panel" aria-labelledby="chart-doctor"><div class="chart-heading"><h2 id="chart-doctor">Cases by doctor</h2></div><div class="chart-box">{% if doctor_stats %}<canvas id="doctorChart" role="img" aria-label="Bar chart of assigned cases per doctor"></canvas>{% else %}<p class="chart-empty">No doctors yet.</p>{% endif %}</div></section>
+  <section class="panel chart-panel chart-panel-full" aria-labelledby="chart-week"><div class="chart-heading"><h2 id="chart-week">Appointments this week</h2><span class="chart-total">{{ week_appointments }} total</span></div><div class="chart-box chart-box-short"><canvas id="appointmentChart" role="img" aria-label="Bar chart of appointments per day this week"></canvas></div></section>
+</div>
 {{ statuses|json_script:"status-json" }}{{ appointment_stats|json_script:"appointment-json" }}<script id="doctor-json" type="application/json">[{% for doctor in doctor_stats %}{"name":"{{ doctor.get_full_name|escapejs }}","total":{{ doctor.total }}}{% if not forloop.last %},{% endif %}{% endfor %}]</script>
 {% endblock %}
 {% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script>
-const sData=JSON.parse(document.getElementById("status-json").textContent),dData=JSON.parse(document.getElementById("doctor-json").textContent),aData=JSON.parse(document.getElementById("appointment-json").textContent);
-new Chart(document.getElementById("statusChart"),{type:"doughnut",data:{labels:sData.map(x=>x.status),datasets:[{data:sData.map(x=>x.total),backgroundColor:["#0f766e","#14b8a6","#60a5fa","#f59e0b","#94a3b8"]}]}});
-new Chart(document.getElementById("doctorChart"),{type:"bar",data:{labels:dData.map(x=>x.name),datasets:[{label:"Assigned cases",data:dData.map(x=>x.total),backgroundColor:"#14b8a6"}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
-new Chart(document.getElementById("appointmentChart"),{type:"bar",data:{labels:aData.map(x=>x.day),datasets:[{label:"Appointments",data:aData.map(x=>x.total),backgroundColor:"#60a5fa"}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+(() => {
+  if (!window.Chart) return;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name) => css.getPropertyValue(name).trim();
+  const ink = v("--ink"), green = v("--green"), stone = v("--stone"), line = v("--line");
+  Chart.defaults.font.family = '"Geist", ui-sans-serif, system-ui, sans-serif';
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = stone;
+  Chart.defaults.borderColor = line;
+  Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.plugins.legend.labels.boxWidth = 10;
+  Chart.defaults.plugins.legend.labels.boxHeight = 10;
+  const read = (id) => JSON.parse(document.getElementById(id).textContent);
+  const sData = read("status-json"), dData = read("doctor-json"), aData = read("appointment-json");
+  const bars = { borderRadius: 4, maxBarThickness: 44 };
+  const axes = { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, border: { display: false } } };
+  const el = (id) => document.getElementById(id);
+  if (el("statusChart")) new Chart(el("statusChart"), { type: "doughnut", data: { labels: sData.map((x) => x.status), datasets: [{ data: sData.map((x) => x.total), backgroundColor: [ink, green, "#8fb3a8", "#c9b48a", "#b8bdb9"], borderColor: v("--surface"), borderWidth: 2 }] }, options: { cutout: "68%", plugins: { legend: { position: "bottom" } } } });
+  if (el("doctorChart")) new Chart(el("doctorChart"), { type: "bar", data: { labels: dData.map((x) => x.name), datasets: [{ label: "Assigned cases", data: dData.map((x) => x.total), backgroundColor: green, ...bars }] }, options: { scales: axes, plugins: { legend: { display: false } } } });
+  new Chart(el("appointmentChart"), { type: "bar", data: { labels: aData.map((x) => x.day), datasets: [{ label: "Appointments", data: aData.map((x) => x.total), backgroundColor: ink, ...bars }] }, options: { scales: axes, plugins: { legend: { display: false } } } });
+})();
 </script>{% endblock %}

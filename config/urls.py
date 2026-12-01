@@ -15,6 +15,7 @@ urlpatterns = [
     path("notifications/", include("notifications.urls")),
     path("payroll/", include("payroll.urls")),
     path("management/", include("workplace.urls")),
+    path("meetings/", include("workplace.meeting_urls")),
 ]
 if settings.DEBUG:
     urlpatterns += staticfiles_urlpatterns()
